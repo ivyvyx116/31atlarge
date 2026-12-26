@@ -1,0 +1,28 @@
+---
+import './style.css';
+const {title} = Astro.props;
+const home = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{title} · Wenqi (Ivy) Xu</title>
+  <meta name="description" content="Technical game audio designer and composer Wenqi (Ivy) Xu. Game trailers, audio redesigns, credits and CV."/>
+  <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}/>
+</head>
+<body>
+<header>
+  <a class="brand" href={home}>31atlarge</a>
+  <nav><a href={home+'#work'}>Work</a><a href={home+'#about'}>About</a><a href={home+'cv/'}>CV</a><a class="pill" href="#contact">Contact ↘</a></nav>
+</header>
+<main><slot/></main>
+<footer id="contact">
+  <h2>Contact</h2>
+  <a href="mailto:ivyvyx116@gmail.com">ivyvyx116@gmail.com ↗</a>
+  <span>Discord · xxxi_</span>
+  <small>© {new Date().getFullYear()} Wenqi (Ivy) Xu</small>
+</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+---
+import Layout from '../Layout.astro';
+const pdf = import.meta.env.BASE_URL + 'ivy-xu.pdf';
+---
+<Layout title="CV">
+  <section class="cv">
+    <h1>Wenqi (Ivy) Xu</h1>
+    <p>Résumé · February 2024</p>
+    <a class="pill" href={pdf}>Open PDF ↗</a>
+    <a class="pill" href={pdf} download>Download ↓</a>
+    <object data={pdf} type="application/pdf" aria-label="February 2024 résumé"></object>
+  </section>
+</Layout>

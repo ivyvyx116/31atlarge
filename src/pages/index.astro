@@ -1,0 +1,118 @@
+---
+import Layout from '../Layout.astro';
+import {trailers, redesigns, steam, itch} from '../data';
+const base = import.meta.env.BASE_URL;
+const groups = [
+  {name:'Game trailers', videos:trailers},
+  {name:'Audio redesigns', videos:redesigns}
+];
+---
+<Layout title="Technical Game Audio Designer">
+  <div class="hero">
+    <div>
+      <h1>Wenqi <em>(Ivy)</em> Xu</h1>
+      <p>Technical Game Audio Designer</p>
+      <a class="pill" href="#work">Explore work <span>↓</span></a>
+    </div>
+  </div>
+  <section id="work">
+    <div class="bar">
+      <h2>Selected work</h2>
+      <div class="switch" hidden>
+        {groups.map(({name},i)=><button aria-pressed={i===0?'true':'false'} aria-controls={'group'+i}>{name}</button>)}
+      </div>
+    </div>
+    {groups.map(({name,videos},i)=>
+      <div class="gallery" id={'group'+i} aria-label={name}>
+        {videos.map(v=>{
+          const id = v.youtube;
+          const poster = 'poster' in v ? base + v.poster.slice(1) : 'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg';
+          return <a class="film" href={v.file ? base + v.file.slice(1) : 'https://www.youtube.com/watch?v='+id} data-id={id} aria-label={'Play '+v.title+' — '+v.detail}>
+            <div class="art">
+              <img src={poster} alt="" loading={i?'lazy':'eager'}/>
+              <span class="play"></span><time>{v.duration}</time>
+            </div>
+            <h3>{v.title}</h3><span>{v.detail}</span>
+          </a>
+        })}
+      </div>
+    )}
+  </section>
+  <section id="credits">
+    <h2>Game credits</h2>
+    {['Steam','itch.io'].map((platform,i)=>
+      <details open={i===0}>
+        <summary>{platform} <small>({i?itch.length:steam.length})</small></summary>
+        {(i?itch:steam).map(([name,role,id,status])=>
+          <a class="credit" href={i?String(id):'https://store.steampowered.com/app/'+id+'/'}>
+            {!i && <img loading="lazy" src={base+id+'.jpg'} width="92" height="43" alt=""/>}
+            <strong>{name} {status&&<small>{status}</small>}</strong>
+            <span>{role}</span><b aria-hidden="true">↗</b>
+          </a>
+        )}
+      </details>
+    )}
+  </section>
+  <section id="about">
+    <img src={base+'ivy.jpg'} loading="lazy" alt="Wenqi (Ivy) Xu"/>
+    <div>
+      <h2>About me</h2>
+      <p>Hi, I’m Ivy. I design and implement sound for games, and I compose music from time to time.</p>
+      <p>I work with REAPER, Ableton Live, FMOD, Wwise, Unity and Unreal Engine 4 &amp; 5. I’m Wwise 101 certified.</p>
+      <a class="pill" href={base+'cv/'}>View CV →</a>
+    </div>
+    <img class="dog" src={base+'dog.jpg'} loading="lazy" alt="Golden retriever peeking through a circular window"/>
+  </section>
+  <dialog aria-labelledby="video-title">
+    <form method="dialog"><strong id="video-title"></strong><button aria-label="Close video">×</button></form>
+    <div id="screen"></div>
+    <a id="source" target="_blank" rel="noopener"></a>
+  </dialog>
+</Layout>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.switch button');
+  function select(active: HTMLButtonElement) {
+    buttons.forEach(btn=>{
+      btn.setAttribute('aria-pressed',String(btn===active));
+      document.getElementById(btn.getAttribute('aria-controls')!)!.hidden = btn!==active;
+    });
+  }
+  buttons.forEach(btn=>btn.onclick=()=>select(btn));
+  select(buttons[0]);
+  document.querySelector<HTMLElement>('.switch')!.hidden=false;
+  document.querySelectorAll<HTMLImageElement>('.art img').forEach(img=>{
+    const hide = ()=>img.hidden=true;
+    img.onerror=hide;
+    if(img.complete && !img.naturalWidth) hide();
+  });
+  const dialog=document.querySelector('dialog')!;
+  const screen=document.getElementById('screen')!;
+  const source=document.querySelector<HTMLAnchorElement>('#source')!;
+  dialog.onclose=()=>screen.replaceChildren();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+  document.querySelectorAll<HTMLAnchorElement>('.film').forEach(link=>{
+    link.onclick=e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      const title=link.querySelector('h3')!.textContent!;
+      document.getElementById('video-title')!.textContent=title;
+      source.href=link.href;
+      const id=link.dataset.id;
+      if(id){
+        const frame=document.createElement('iframe');
+        frame.title=title;
+        frame.allow='autoplay; fullscreen; picture-in-picture';
+        frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';
+        screen.replaceChildren(frame);
+        source.textContent='Watch on YouTube ↗';
+      }else{
+        const video=document.createElement('video');
+        video.controls=video.playsInline=video.autoplay=true;
+        video.src=link.href;
+        screen.replaceChildren(video);
+        source.textContent='Open video ↗';
+      }
+      dialog.showModal();
+    };
+  });
+</script>
